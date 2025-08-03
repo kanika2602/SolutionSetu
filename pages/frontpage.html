@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SolutionSetu</title>
+  <style>
+    /* Reset and base styles */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: black;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      animation: fadeIn 5s ease-in-out;
+      font-family: Arial, sans-serif;
+    }
+
+    /* Animated Heading */
+    h1 {
+      color: white;
+      font-size: 3rem;
+      text-shadow: 0 0 10px #00ff00, 0 0 20px #00ff00;
+      border: 2px solid white;
+      padding: 20px 40px;
+      border-radius: 10px;
+      animation: glow 2s infinite alternate;
+    }
+
+    /* Glow Animation */
+    @keyframes glow {
+      from {
+        text-shadow: 0 0 10px #00ff00;
+        transform: scale(1);
+      }
+      to {
+        text-shadow: 0 0 20px #00ff00, 0 0 40px #00ff00;
+        transform: scale(1.05);
+      }
+    }
+
+    /* Fade-in Animation on Page Load */
+    @keyframes fadeIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.95);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    /* Login Button */
+    .login-btn {
+      margin-top: 30px;
+      padding: 12px 30px;
+      background-color: white;
+      color: black;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background-color 0.3s ease, transform 0.2s;
+    }
+
+    .login-btn:hover {
+      background-color: #00ff00;
+      color: black;
+      transform: scale(1.05);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>SolutionSetu</h1>
+   <button class="login-btn" onclick="window.location.href='login.html'">Login</button>
+
+</body>
+</html>
+<script>
+  document.querySelector('.login-btn').addEventListener('click', function() {
+    window.location.href = 'login.html'; // Redirect to login page
+  });

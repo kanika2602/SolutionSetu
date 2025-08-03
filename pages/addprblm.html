@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Submit New Problem – SolutionSetu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: Calibri, sans-serif; }
+    .star { cursor: pointer; font-size: 1.5rem; }
+    .answered { background-color: rgba(34,197,94,0.1); padding: 1rem; border-radius: 0.5rem; border: 1px solid rgba(34,197,94,0.4); }
+  </style>
+</head>
+<body class="bg-black text-green-300 min-h-screen p-6">
+
+  <!-- Problem Submission Box -->
+  <div class="max-w-lg mx-auto bg-green-900 p-6 rounded-xl">
+    <h1 class="text-2xl font-bold text-green-400 mb-4">Submit a New Problem</h1>
+    <textarea id="new-problem-text" rows="3" placeholder="Describe your problem…" class="w-full p-3 rounded bg-black border border-green-500 text-green-200 mb-4"></textarea>
+    <button id="check-btn" class="bg-green-600 hover:bg-green-400 text-black font-semibold px-6 py-2 rounded">Submit</button>
+  </div>
+
+  <!-- Response Area -->
+  <div id="response-area" class="mt-8 max-w-3xl mx-auto space-y-6"></div>
+
+  <!-- Feedback Popup -->
+  <div id="feedback-popup" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center hidden z-50">
+    <div class="bg-green-900 text-white p-6 rounded-xl text-center">
+      <h2 class="text-xl font-semibold mb-4">Thank you for your feedback!</h2>
+      <button onclick="closeFeedback()" class="bg-green-600 hover:bg-green-400 text-black px-4 py-2 rounded">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const solvedProblems = Array.from({ length: 50 }, (_, i) => `Solved #${i + 1}: Domain Challenge`);
+    const userEmail = "user@example.com"; // Replace with actual user email
+
+    const qaData = [
+      {
+        ask: "People with Alzheimer’s need routine reminders for meds",
+        asker: "alice@gmail.com",
+        time: "2025-08-01 10:15",
+        ans: "We can build a reminder AI app.",
+        answerer: "bob@gmail.com",
+        additionalAnswers: []
+      },
+      {
+        ask: "Students need mental health check-ins weekly",
+        asker: "charlie@gmail.com",
+        time: "2025-07-28 14:50",
+        ans: "Create chatbot for mood tracking.",
+        answerer: "diana@gmail.com",
+        additionalAnswers: []
+      },
+      {
+        ask: "Rural farmers need soil-moisture detection alerts",
+        asker: "eve@gmail.com",
+        time: "2025-07-30 09:20",
+        ans: "Use IoT sensors to notify.",
+        answerer: "frank@gmail.com",
+        additionalAnswers: []
+      }
+    ];
+
+    // EVENT: Submit button clicked
+    document.getElementById("check-btn").addEventListener("click", () => {
+      const text = document.getElementById("new-problem-text").value.trim();
+      const resp = document.getElementById("response-area");
+      resp.innerHTML = '';
+
+      if (!text) {
+        return resp.innerHTML = '<p class="text-red-400">Please describe the problem.</p>';
+      }
+
+      if (solvedProblems.includes(text)) {
+        resp.innerHTML = `<p class="text-red-400">✅ That problem is already solved.</p>`;
+      } else {
+        resp.innerHTML = `
+          <p class="text-lg text-green-300">Problem seems unsolved:</p>
+          <button onclick="goBuildTeam()" class="bg-green-600 hover:bg-green-400 text-black px-4 py-2 rounded mr-2">Solve this Problem</button>
+          <button onclick="showQA('${text.replace(/'/g, "\\'")}')" class="bg-green-500 hover:bg-green-300 text-black px-4 py-2 rounded">Submit and Ask</button>
+        `;
+      }
+    });
+
+    function goBuildTeam() {
+      window.location.href = 'buildteam.html';
+    }
+
+    function showQA(userProblem) {
+      const resp = document.getElementById("response-area");
+      resp.innerHTML = `<h2 class="text-2xl font-bold text-green-400 mb-4">Questions & Answers</h2>`;
+
+      qaData.forEach((item, index) => {
+        let additional = item.additionalAnswers.map(ans =>
+          `<div class="mt-2 ml-4 border-l-4 border-green-300 pl-3">
+            <p><strong>New Answer:</strong> ${ans.text}</p>
+            <p class="text-sm text-green-200">${ans.email} • ${ans.time}</p>
+          </div>`
+        ).join('');
+
+        resp.innerHTML += `
+          <div class="answered">
+            <p><strong>Q:</strong> ${item.ask}</p>
+            <p class="text-sm text-green-200">${item.asker} • ${item.time}</p>
+            <p class="mt-2"><strong>A:</strong> ${item.ans}</p>
+            <p class="text-sm text-green-200">${item.answerer}</p>
+            <div class="mt-2">Rate answer: ${renderStars()}</div>
+            ${additional}
+            <div class="mt-4">
+              <textarea id="reply-${index}" rows="2" placeholder="Write your answer..." class="w-full p-2 mt-2 rounded bg-black border border-green-500 text-green-200"></textarea>
+              <button onclick="submitAnswer(${index})" class="mt-2 bg-green-600 hover:bg-green-400 text-black px-4 py-1 rounded">Submit Answer</button>
+            </div>
+          </div>
+        `;
+      });
+
+      resp.innerHTML += `
+        <div class="bg-green-900 p-4 rounded mt-6">
+          <p><strong>Your Problem:</strong> ${userProblem}</p>
+          <p class="text-sm mb-4">It has been added to the discussion feed.</p>
+          <button onclick="goBuildTeam()" class="bg-green-600 hover:bg-green-400 text-black px-4 py-2 rounded mr-2">Solve This Problem</button>
+          <button onclick="location.href='dashboard.html'" class="bg-green-700 hover:bg-green-600 text-white px-4 py-2 rounded">Back</button>
+        </div>`;
+    }
+
+    function renderStars() {
+      let html = '';
+      for (let i = 1; i <= 5; i++) {
+        html += `<span class="star" onclick="giveFeedback(this,${i})">☆</span>`;
+      }
+      return html;
+    }
+
+    function giveFeedback(starElem, rating) {
+      const stars = starElem.parentNode.querySelectorAll('.star');
+      stars.forEach((s, idx) => s.innerText = idx < rating ? '★' : '☆');
+      document.getElementById('feedback-popup').classList.remove('hidden');
+    }
+
+    function closeFeedback() {
+      document.getElementById('feedback-popup').classList.add('hidden');
+    }
+
+    function submitAnswer(index) {
+      const textarea = document.getElementById(`reply-${index}`);
+      const answerText = textarea.value.trim();
+
+      if (!answerText) return alert("Please write an answer first.");
+
+      const currentDateTime = new Date().toLocaleString();
+      const newAnswer = {
+        text: answerText,
+        email: userEmail,
+        time: currentDateTime
+      };
+
+      qaData[index].additionalAnswers.push(newAnswer);
+      showQA("Resubmitted"); // re-render with updated data
+    }
+  </script>
+</body>
+</html>

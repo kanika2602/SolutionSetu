@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Build a Team – SolutionSetu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+    .blink {
+      animation: blink 1s infinite;
+    }
+  </style>
+</head>
+<body class="bg-black text-green-400 font-sans min-h-screen flex items-center justify-center p-6">
+
+  <!-- Main Modal -->
+  <div class="bg-green-900 rounded-xl shadow-lg p-8 max-w-xl w-full text-center">
+    <h1 class="text-2xl font-bold text-green-300 mb-6">Build a Team</h1>
+    
+    <!-- Step 1: Choose Option -->
+    <div id="choose-option" class="space-y-4">
+      <button onclick="showInviteForm()" class="bg-green-600 hover:bg-green-400 text-black font-bold py-2 px-6 rounded-lg w-full">🤝 Invite a Friend</button>
+      <button onclick="buildRandomTeam()" class="bg-green-600 hover:bg-green-400 text-black font-bold py-2 px-6 rounded-lg w-full">🎲 Random Team</button>
+    </div>
+
+    <!-- Step 2: Invite Form -->
+    <div id="invite-form" class="hidden space-y-4 text-left mt-6">
+      <label class="block mb-2">How many team members? (2–5)</label>
+      <input id="member-count" type="number" min="2" max="5" class="w-full p-2 rounded bg-black border border-green-500 text-green-300" />
+      <button onclick="generateEmailFields()" class="bg-green-500 hover:bg-green-400 text-black px-4 py-2 rounded">Next</button>
+    </div>
+
+    <!-- Step 3: Emails + OTP -->
+    <form id="email-form" class="hidden space-y-4 mt-4 text-left">
+      <div id="email-fields" class="space-y-4"></div>
+      <div class="flex justify-between">
+        <button type="button" onclick="backToInvite()" class="bg-green-700 hover:bg-green-500 px-4 py-2 rounded text-white">⬅ Back</button>
+        <button type="button" onclick="finishInvite()" class="bg-green-600 hover:bg-green-400 px-4 py-2 rounded text-black hidden" id="done-btn">✅ Done</button>
+      </div>
+    </form>
+
+    <!-- Step 4: Random Team Loading -->
+    <div id="random-loading" class="hidden mt-6 text-center">
+      <div class="text-xl mb-4">Finding your team...</div>
+      <div class="animate-spin rounded-full h-12 w-12 border-t-4 border-green-400 mx-auto"></div>
+    </div>
+
+    <!-- Step 5: Random Team Result -->
+    <div id="random-result" class="hidden mt-6 text-center space-y-4">
+      <h2 class="text-2xl text-green-300 font-bold blink">🎉 Hurray! You’re in a Team!</h2>
+      <p class="text-green-200">Team Name: <span class="font-bold text-green-400">CodeWarriors</span></p>
+      <p class="text-green-200">Working on: <span class="font-bold">AI Mental Health Bot</span></p>
+      <p class="text-green-200">Members:</p>
+      <ul class="text-sm text-green-100">
+        <li>👤 rishabh@solution.com ✅</li>
+        <li>👤 sneha@solution.com ✅</li>
+        <li>👤 you@example.com ✅</li>
+      </ul>
+      <div class="flex gap-4 justify-center">
+        <button onclick="resetTeam()" class="bg-red-600 hover:bg-red-500 px-4 py-2 rounded text-white">🚪 Leave Team</button>
+        <button onclick="confirmTeam()" class="bg-green-500 hover:bg-green-300 px-4 py-2 rounded text-black">💪 Work on It</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showInviteForm() {
+      document.getElementById("choose-option").classList.add("hidden");
+      document.getElementById("invite-form").classList.remove("hidden");
+    }
+
+    function generateEmailFields() {
+      const count = parseInt(document.getElementById("member-count").value);
+      if (count < 2 || count > 5) {
+        alert("Please enter a number between 2 and 5.");
+        return;
+      }
+
+      const container = document.getElementById("email-fields");
+      container.innerHTML = "";
+
+      for (let i = 0; i < count; i++) {
+        container.innerHTML += `
+          <div class="space-y-1">
+            <label>Email of Member ${i + 1}</label>
+            <input type="email" id="email-${i}" placeholder="example@gmail.com"
+              class="w-full p-2 rounded bg-black border border-green-500 text-green-300"
+              oninput="checkGmail(${i})"
+            />
+            <button type="button" class="bg-green-600 text-black px-3 py-1 rounded mt-1 hidden" id="verify-${i}" onclick="verifyOTP(${i})">Verify</button>
+            <input type="text" placeholder="Enter OTP" id="otp-${i}" class="w-full p-1 mt-1 rounded bg-black border border-green-500 text-green-300 hidden" oninput="enableInvite(${i})"/>
+            <span id="verified-${i}" class="text-green-400 font-bold hidden">✅ Verified</span>
+          </div>
+        `;
+      }
+
+      document.getElementById("email-form").classList.remove("hidden");
+    }
+
+    function checkGmail(index) {
+      const email = document.getElementById(`email-${index}`).value;
+      const verifyBtn = document.getElementById(`verify-${index}`);
+      if (email.endsWith("@gmail.com")) {
+        verifyBtn.classList.remove("hidden");
+      } else {
+        verifyBtn.classList.add("hidden");
+      }
+    }
+
+    function verifyOTP(index) {
+      const otpInput = document.getElementById(`otp-${index}`);
+      otpInput.classList.remove("hidden");
+    }
+
+    function enableInvite(index) {
+      const verified = document.getElementById(`verified-${index}`);
+      const otpValue = document.getElementById(`otp-${index}`).value;
+      if (otpValue.length >= 4) {
+        verified.classList.remove("hidden");
+      }
+      checkAllVerified();
+    }
+
+    function checkAllVerified() {
+      const all = document.querySelectorAll('[id^="verified-"]');
+      const done = Array.from(all).every(el => !el.classList.contains("hidden"));
+      if (done) {
+        document.getElementById("done-btn").classList.remove("hidden");
+      }
+    }
+
+    function backToInvite() {
+      document.getElementById("invite-form").classList.remove("hidden");
+      document.getElementById("email-form").classList.add("hidden");
+    }
+
+    function finishInvite() {
+      alert("✅ Team created with verified emails!");
+      window.location.href = "dashboard.html";
+    }
+
+    function buildRandomTeam() {
+      document.getElementById("choose-option").classList.add("hidden");
+      document.getElementById("random-loading").classList.remove("hidden");
+
+      setTimeout(() => {
+        document.getElementById("random-loading").classList.add("hidden");
+        document.getElementById("random-result").classList.remove("hidden");
+      }, 5000);
+    }
+
+    function resetTeam() {
+      location.reload();
+    }
+
+    function confirmTeam() {
+      alert("🎉 Hurray! You’re now officially part of the team ‘CodeWarriors’!");
+      window.location.href = "dashboard.html";
+    }
+  </script>
+
+</body>
+</html>

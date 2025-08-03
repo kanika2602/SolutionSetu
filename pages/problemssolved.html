@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Problems Solved – SolutionSetu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-black text-green-400 font-sans min-h-screen">
+
+  <div class="p-6">
+    <h1 class="text-3xl font-bold text-center text-green-500 mb-8">Problems Solved</h1>
+
+    <!-- Problem Buttons Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[75vh] overflow-y-auto scrollbar-hide px-4">
+      <!-- JS will populate 50 buttons here -->
+    </div>
+
+    <!-- Back Button -->
+    <div class="flex justify-center mt-10">
+      <a href="dashboard.html" class="bg-green-700 hover:bg-green-600 text-white px-6 py-2 rounded-xl text-lg shadow-lg">
+        ⬅ Back
+      </a>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center hidden z-50">
+    <div class="bg-green-900 text-white rounded-xl p-6 max-w-xl w-full shadow-lg relative">
+      <button onclick="closeModal()" class="absolute top-2 right-4 text-white text-2xl font-bold hover:text-green-400">&times;</button>
+      <h2 id="modal-title" class="text-2xl font-semibold mb-4">Solved Problem Title</h2>
+      <p id="modal-desc" class="text-green-200 leading-relaxed mb-4">Problem description...</p>
+      <a id="modal-link" href="#" target="_blank" class="inline-block bg-green-600 hover:bg-green-400 text-black font-semibold px-4 py-2 rounded transition">
+        🔗 Visit Project Website
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const solvedProblems = Array.from({ length: 50 }, (_, i) => {
+      const domains = ["Healthcare", "Environment", "Education", "Agritech", "Smart Cities", "Disaster Management"];
+      const randomDomain = domains[i % domains.length];
+      return {
+        title: `Solved #${i + 1}: ${randomDomain} Challenge`,
+        desc: `A solution created to address a major issue in ${randomDomain.toLowerCase()} using modern technologies like AI, IoT, and cloud platforms.`,
+        link: `https://example-project-${i + 1}.vercel.app`
+      };
+    });
+
+    const container = document.querySelector(".grid");
+
+    solvedProblems.forEach((prob) => {
+      const btn = document.createElement("button");
+      btn.className = "bg-green-800 hover:bg-green-600 text-white p-4 rounded-xl shadow-md transition text-left";
+      btn.innerText = prob.title;
+      btn.onclick = () => openModal(prob.title, prob.desc, prob.link);
+      container.appendChild(btn);
+    });
+
+    function openModal(title, desc, link) {
+      document.getElementById("modal-title").innerText = title;
+      document.getElementById("modal-desc").innerText = desc;
+      document.getElementById("modal-link").href = link;
+      document.getElementById("modal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.add("hidden");
+    }
+  </script>
+
+</body>
+</html>

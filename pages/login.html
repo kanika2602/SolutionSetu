@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title> Login - SolutionSetu</title>
+  <style>
+    body {
+      background-color: black;
+      font-family: Arial, sans-serif;
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      animation: fadeIn 1.5s ease-in-out;
+    }
+
+    h2 {
+      font-size: 2.5rem;
+      text-shadow: 0 0 10px #0c400c;
+      margin-bottom: 30px;
+    }
+
+    form {
+      background-color: rgba(255, 255, 255, 0.05);
+      padding: 30px;
+      border-radius: 15px;
+      border: 2px solid white;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      width: 300px;
+    }
+
+    input {
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+    }
+
+    .otp-label {
+      font-size: 1.2rem;
+      animation: glow 1.5s infinite alternate;
+      text-shadow: 0 0 10px #00ff00;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 5px #00ff00; }
+      to { text-shadow: 0 0 20px #00ff00; }
+    }
+
+    button {
+      padding: 10px;
+      background-color: white;
+      color: black;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      background-color: grey;
+      cursor: not-allowed;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <h2>Login</h2>
+  <form id="loginForm">
+    <input type="text" id="name" placeholder="Enter your name" required />
+    <input type="email" id="email" placeholder="Enter your email" required />
+
+    <label class="otp-label">Enter OTP</label>
+    <input type="text" id="otp" placeholder="OTP" required />
+
+   <button id="nextBtn" type="submit" disabled>Next</button>
+  </form>
+  
+  <script>
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const otpInput = document.getElementById('otp');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function validateForm() {
+      if (nameInput.value.trim() && emailInput.value.trim() && otpInput.value.trim()) {
+        nextBtn.disabled = false;
+      } else {
+        nextBtn.disabled = true;
+      }
+    }
+
+    nameInput.addEventListener('input', validateForm);
+    emailInput.addEventListener('input', validateForm);
+    otpInput.addEventListener('input', validateForm);
+
+       document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault(); // prevent form from reloading page
+      window.location.href = 'dashboard.html';
+    });
+   
+  </script>
+
+</body>
+</html>
